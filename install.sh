@@ -71,6 +71,7 @@ link_target() {
 [[ -d "$HOME/.gemini/config" ]] && link_target "$HOME/.gemini/config/skills"
 [[ -d "$HOME/.claude" ]] && link_target "$HOME/.claude/skills"
 [[ -d "$HOME/.codex" ]] && link_target "$HOME/.codex/skills"
+[[ -d "$HOME/.config/muse" ]] && link_target "$HOME/.config/muse/skills"
 [[ -d "$KB_DIR/.agents" ]] && link_target "$KB_DIR/.agents/skills"
 
 echo "Done! Start by opening $NOTES_DIR/INDEX.md"

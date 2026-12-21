@@ -4,7 +4,7 @@
 
 ## 为什么做这套方案？
 
-在频繁使用多个 AI Agent（Antigravity、Claude Code、Codex、Agentero 等）写代码、做项目时，很容易遇到两个真实痛点：
+在频繁使用多个 AI Agent（Antigravity、Claude Code、Codex、Muse、Agentero 等）写代码、做项目时，很容易遇到两个真实痛点：
 
 1. **用 AI 做完项目，却什么都没学到（认知空心化）**：把需求直接甩给 AI，代码跑通了，但一周后忘了为什么这样设计，面试也讲不清取舍和踩坑根因。
 2. **多 Agent 共享知识库，上下文容易爆炸**：把整库塞进 `AGENTS.md` / `CLAUDE.md` 会烧掉大量无关 Token；但刚起步时（< 200~300 篇笔记）直接上向量 RAG 又会切碎上下文、增加维护负担，反而分散做作品的精力。
@@ -22,7 +22,7 @@
 ```mermaid
 flowchart LR
     Start["开工前（1 分钟）<br/>kb-use：查 INDEX.md 复用旧经验<br/>+ 定 1~2 个本地基线指标"]
-    Build["做作品 / 写代码<br/>(Antigravity / Claude Code / Codex)"]
+    Build["做作品 / 写代码<br/>(Antigravity / Claude Code / Codex / Muse)"]
     Reflect["收工后（3~5 分钟）<br/>kb-grow：讲透核心点 → 2~3 问自测<br/>→ 写入自己的理解与实测数据"]
     Vault["纯 Markdown 私有知识库<br/>works / experience / learning<br/>+ INDEX.md 追加 1 行 & 指标 +1"]
     Resume["可选：同步脱敏要点到个人简历"]
@@ -79,12 +79,13 @@ cd minimal-agent-kb
 
 脚本会自动：
 1. 在 `<your-kb>/notes/` 创建 `INDEX.md`、`works/`、`experience/`、`learning/` 及 `templates/`（绝不覆盖已有文件）；
-2. 将 `kb-use`、`kb-grow` 生成到 `~/.agents/skills/`（填入你的本地路径）并软链到本机已存在的 Agent Skill 目录（Antigravity `~/.gemini/config/skills/`、Claude Code `~/.claude/skills/`、Codex `~/.codex/skills/`，以及 Agentero 知识库内的 `.agents/skills/`）。
+2. 将 `kb-use`、`kb-grow` 生成到 `~/.agents/skills/`（填入你的本地路径）并软链到本机已存在的 Agent Skill 目录（Antigravity `~/.gemini/config/skills/`、Claude Code `~/.claude/skills/`、Codex `~/.codex/skills/`、Muse CLI `~/.config/muse/skills/`，以及 Agentero 知识库内的 `.agents/skills/`）。
 
-### 方式二：手动复制
+### 方式二：手动复制 / 桌面端 Agent（如 Meta Muse）
 
 1. 把 `templates/` 中的 `INDEX.md` 和 3 份模板复制到你自己的知识库目录（如 Agentero 或 Obsidian Vault 的 `notes/` 下）；
-2. 把 `skills/kb-use/SKILL.md` 和 `skills/kb-grow/SKILL.md` 复制到你所用 Agent 的 skills 目录，替换里面的 `<YOUR_KB_NOTES_PATH>` 即可。
+2. 支持本地目录的 Agent：把 `skills/kb-use/SKILL.md` 和 `skills/kb-grow/SKILL.md` 复制到其 skills 目录并替换 `<YOUR_KB_NOTES_PATH>`；
+3. **无本地 Skill 目录的桌面端 Agent（如 Meta Muse 桌面版）**：直接把 `kb-use` 和 `kb-grow` 的规则粘贴到对话框或长期记忆中，让它记住你的知识库路径即可。
 
 ---
 
