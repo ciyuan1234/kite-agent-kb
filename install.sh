@@ -39,10 +39,11 @@ copy_if_missing "$SCRIPT_DIR/templates/work.md" "$NOTES_DIR/templates/work.md"
 copy_if_missing "$SCRIPT_DIR/templates/experience.md" "$NOTES_DIR/templates/experience.md"
 copy_if_missing "$SCRIPT_DIR/templates/learning.md" "$NOTES_DIR/templates/learning.md"
 
-SHARED_SKILLS="$HOME/.agents/skills"
+SHARED_ROOT="$HOME/.agents"
+SHARED_SKILLS="$SHARED_ROOT/skills"
 mkdir -p "$SHARED_SKILLS/kb-use" "$SHARED_SKILLS/kb-grow"
 
-render_skill() {
+render_template() {
   local src="$1" dst="$2"
   NOTES_DIR_ENV="$NOTES_DIR" RESUME_PATH_ENV="$RESUME_PATH" python3 - "$src" "$dst" <<'PY'
 import os, sys
@@ -56,9 +57,10 @@ with open(dst, "w", encoding="utf-8") as f:
 PY
 }
 
-render_skill "$SCRIPT_DIR/skills/kb-use/SKILL.md" "$SHARED_SKILLS/kb-use/SKILL.md"
-render_skill "$SCRIPT_DIR/skills/kb-grow/SKILL.md" "$SHARED_SKILLS/kb-grow/SKILL.md"
-echo "Installed canonical skills into $SHARED_SKILLS"
+render_template "$SCRIPT_DIR/skills/kb-use/SKILL.md" "$SHARED_SKILLS/kb-use/SKILL.md"
+render_template "$SCRIPT_DIR/skills/kb-grow/SKILL.md" "$SHARED_SKILLS/kb-grow/SKILL.md"
+render_template "$SCRIPT_DIR/templates/KB_RULE.md" "$SHARED_ROOT/KB_RULE.md"
+echo "Installed canonical skills & L0 global rule into $SHARED_ROOT"
 
 link_target() {
   local dir="$1"
@@ -68,10 +70,28 @@ link_target() {
   echo "Linked skills -> $dir"
 }
 
+link_global_rule() {
+  local dst="$1"
+  local parent
+  parent="$(dirname "$dst")"
+  [[ -d "$parent" ]] || return 0
+  if [[ -L "$dst" || ! -e "$dst" || ! -s "$dst" ]]; then
+    ln -sfn "$SHARED_ROOT/KB_RULE.md" "$dst"
+    echo "Linked L0 rule -> $dst"
+  else
+    echo "Skipped non-empty global rule (please append $SHARED_ROOT/KB_RULE.md manually): $dst"
+  fi
+}
+
 [[ -d "$HOME/.gemini/config" ]] && link_target "$HOME/.gemini/config/skills"
 [[ -d "$HOME/.claude" ]] && link_target "$HOME/.claude/skills"
 [[ -d "$HOME/.codex" ]] && link_target "$HOME/.codex/skills"
 [[ -d "$HOME/.config/muse" ]] && link_target "$HOME/.config/muse/skills"
 [[ -d "$KB_DIR/.agents" ]] && link_target "$KB_DIR/.agents/skills"
+
+link_global_rule "$HOME/.gemini/config/GEMINI.md"
+link_global_rule "$HOME/.gemini/GEMINI.md"
+link_global_rule "$HOME/.claude/CLAUDE.md"
+link_global_rule "$HOME/.codex/AGENTS.md"
 
 echo "Done! Start by opening $NOTES_DIR/INDEX.md"
