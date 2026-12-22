@@ -34,7 +34,7 @@ flowchart TB
         Works["works/ 作品档案<br/>基线→实测 + 取舍 + 自测"]
         Exp["experience/ 实战避坑<br/>现象→根因→规则 + 复用计数"]
         Learn["learning/ 原理学习<br/>大白话 + 机制 + 复述"]
-        Blog["blog/ 个人写作（选配）<br/>仅本人维护 · Agent 禁写"]
+        Blog["blog/ 个人写作（选配）<br/>仅单篇人工协作 · 禁批量生产"]
         Papers["papers/ 文献研究（选配）<br/>兼容 Agentero / Obsidian"]
     end
 
@@ -72,7 +72,7 @@ your-kb/notes/
 ├── experience/              # 跨项目实战经验与避坑（现象 → 根因 → 规则 + 复用计数）
 ├── learning/                # 边做边学原理笔记（大白话 + 机制 + 个人复述）
 ├── memory/                  # （可选）严格私有个人记忆：按半衰期拆分为画像/规则/当前关注(TTL 14天)，现态覆盖不写编年史
-├── blog/                    # （可选）纯个人表达区：明确标记 Agent 禁写，保持真实人声
+├── blog/                    # （可选）个人写作区：允许明确指令下单篇协作辅助，严禁其他 Agent 批量生产
 └── templates/               # 标准化空白模板（work.md / experience.md / learning.md / memory-current.md）
 ```
 
@@ -126,7 +126,7 @@ your-kb/notes/
 ```markdown
 # 我的作品与经验总索引
 
-> Agent 规则：先读本文件，每次最多再打开 1~2 篇相关笔记，禁止全目录扫描；`blog/` 仅由用户本人维护，严禁 Agent 写入或修改。
+> Agent 规则：先读本文件，每次最多再打开 1~2 篇相关笔记，禁止全目录扫描；`blog/` 仅允许在用户明确要求下辅助单篇撰写/润色，严禁其他 Agent 擅自写入或批量生产。
 
 ## 成长指标
 - 闭环作品数：`2`
