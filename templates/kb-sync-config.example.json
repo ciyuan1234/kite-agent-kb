@@ -1,0 +1,36 @@
+{
+  "kb_path": "~/Documents/my-kb/notes",
+  "sync_targets": [
+    {
+      "name": "私有知识库",
+      "path": "~/Documents/my-kb/notes",
+      "requires_confirm": false
+    },
+    {
+      "name": "线上简历",
+      "path": "~/resume/resume-data.js",
+      "requires_confirm": true
+    },
+    {
+      "name": "个人主页",
+      "path": "~/homepage/content/profile.yaml",
+      "requires_confirm": true
+    },
+    {
+      "name": "GitHub 主页",
+      "path": "~/github-profile",
+      "requires_confirm": true
+    }
+  ],
+  "ignore_paths": [
+    "~/Documents/my-kb",
+    "~/resume",
+    "~/homepage",
+    "~/github-profile"
+  ],
+  "ignore_names": [
+    "my-kb",
+    "agent-kb",
+    "resume"
+  ]
+}

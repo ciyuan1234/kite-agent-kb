@@ -99,19 +99,20 @@ your-kb/notes/
 
 > **职责划分原则**：语义理解、总结提炼与费曼追问交给 Agent；索引构建、精准检索、Token 硬截断、隐私扫描与链接校验随着规模增长交由确定性代码强制执行。底层始终是开放 Markdown，检索层升级零数据迁移成本。
 
-### 支柱四：多 Agent 协同协议（双层触发：常驻 L0 路由 + 按需 Skill）
+### 支柱四：多 Agent 协同协议（双向触发 + 确定性 Hook 硬触发）
 
-仅依赖懒加载 Skill 时，首轮提问若未显式提到「我的/知识库」，Agent 很容易将其误判为通用问答而漏读知识库。本系统采用**双层触发**：
-- **L0 常驻全局路由指针（`~/.agents/KB_RULE.md`，约 1 KB）**：软链到各 Agent 全局规则入口（`GEMINI.md` / `CLAUDE.md` / `AGENTS.md`），确保 `/plan`、方案推荐、选型与排错首轮必先读 `INDEX.md`，同时极低 Token 占用；
-- **按需详细 Skill（`kb-use` / `kb-grow`）**：放在 `~/.agents/skills/` 软链分发，承载具体路由表、自测复盘与简历同步细则。
+纯提示词约束存在两个天然盲区：**开工首轮漏读**（问通用问题时懒加载 Skill 未激活）与**长会话收工漏回流**（多轮开发提交代码后，提示词被上下文冲淡，忘了同步知识库/简历/主页）。本系统采用**三层协同触发**：
+- **L0 常驻双向全局规则（`~/.agents/KB_RULE.md`，约 1.5 KB）**：软链到各 Agent 全局规则入口（`GEMINI.md` / `CLAUDE.md` / `AGENTS.md`），同时约束「开工必先读 `INDEX.md`」与「提交/发布/里程碑收工必触发 `kb-grow` 清单」；
+- **按需详细 Skill（`kb-use` / `kb-grow`）**：放在 `~/.agents/skills/` 软链分发，承载具体路由表、2~3 问自测复盘、记忆现态覆写与多端展示面（简历/主页/GitHub 主页）确认同步细则；
+- **跨三端确定性 Hook（`scripts/kb-sync-hook.py`，零依赖 Python 标准库）**：接入 Antigravity（`PostToolUse` + `Stop` + `PreInvocation`）、Claude Code 与 Codex（`PostToolUse` + `SessionStart`）。在任意非元仓库执行 `git commit`/`push`/`tag`/`gh release create` 时记录待回流状态，并在回合收尾或新会话首轮零死循环提醒；空状态时通过 shell `[ -s ... ]` 短路跳过 Python（<1ms），不自动静默修改公开站点，完成或跳过后 `--clear` 清除。
 
 #### 多 Agent 协同矩阵
 
 | Agent | 接入方式 | 默认路径 / 机制 |
 | --- | --- | --- |
-| **Antigravity** | `install.sh` 自动软链 | `~/.gemini/config/skills/` |
-| **Claude Code** | `install.sh` 自动软链 | `~/.claude/skills/` |
-| **Codex** | `install.sh` 自动软链 | `~/.codex/skills/` |
+| **Antigravity** | `install.sh --with-hooks` | `~/.gemini/config/{skills,GEMINI.md,hooks.json}` |
+| **Claude Code** | `install.sh --with-hooks` | `~/.claude/{skills,CLAUDE.md,settings.json}` |
+| **Codex** | `install.sh --with-hooks` | `~/.codex/{skills,AGENTS.md,hooks.json}` |
 | **Agentero Desktop** | `install.sh` 自动软链 | `<your-kb>/.agents/skills/` |
 | **Muse CLI** | `install.sh` 自动软链 | `~/.config/muse/skills/` |
 | **Meta Muse 桌面版** | 一次性写入长期记忆 | 将两份 Skill 规则发给 Muse 记住本地路径与禁写边界 |
@@ -188,8 +189,17 @@ cd kite-agent-kb
 # 1. 初始化你的私有本地知识库，并自动软链给本机已安装的 Agent（绝不覆盖已有文件）
 ./install.sh --kb "$HOME/Documents/my-kb"
 
-# 2.（可选）绑定本地简历数据文件，支持已掌握作品按需脱敏同步
-./install.sh --kb "$HOME/Documents/my-kb" --resume "$HOME/resume/resume-data.js"
+# 2.（推荐）同时绑定展示面路径并无损接入跨三端确定性同步 Hook
+./install.sh \
+  --kb "$HOME/Documents/my-kb" \
+  --resume "$HOME/resume/resume-data.js" \
+  --homepage "$HOME/homepage/content/profile.yaml" \
+  --github-profile "$HOME/github-profile" \
+  --with-hooks
+
+# 3. 查看/清除待回流提交状态
+python3 ~/.agents/kb-sync-hook.py --status
+python3 ~/.agents/kb-sync-hook.py --clear <repo-name>
 ```
 
 ### 方式二：手动接入（或桌面端 Agent）
@@ -203,7 +213,8 @@ cd kite-agent-kb
 ## 演进路线
 
 - [x] **v0.1（冷启动系统底座）**：确立资产分层与写入边界、4 个反虚荣指标、`kb-use` / `kb-grow` 跨 Agent 软链与私有/开源物理隔离
-- [ ] **v0.2（成长期 · 确定性代码硬约束）**：引入本地检索 CLI（SQLite FTS5 / BM25 + 硬 Token 截断 + 自动索引更新 + 隐私/双链校验），接管纯提示词的软约束
+- [x] **v0.1.5（双向触发与确定性 Hook 硬触发）**：升级 L0 全局双向规则、接入跨 Antigravity / Claude Code / Codex 零依赖提交监听 Hook（防循环 + 0ms 空状态短路 + 单元测试）与多展示面同步清单
+- [ ] **v0.2（成长期 · 确定性检索 CLI）**：引入本地检索 CLI（SQLite FTS5 / BM25 + 硬 Token 截断 + 自动索引更新 + 隐私/双链校验），接管纯提示词的检索软约束
 - [ ] **v0.3（白名单输出管线）**：沉淀私有知识库向脱敏简历、个人博客的单向校验与提炼能力
 - [ ] **v1.0（大规模长期期）**：接入混合检索（BM25 + 向量/重排）与跨客户端标准 MCP 服务，在大数据量下同时稳住召回精度与 Token 成本
 
